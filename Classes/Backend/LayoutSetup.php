@@ -129,8 +129,12 @@ class LayoutSetup
         if (($GLOBALS['TYPO3_REQUEST'] ?? null) && ApplicationType::fromRequest($GLOBALS['TYPO3_REQUEST'])->isFrontend()) {
             if ((new Typo3Version())->getMajorVersion() <= 12) {
                 $pageTSconfig = $GLOBALS['TSFE']->getPagesTSconfig();
-            } else {
+            } elseif ($GLOBALS['TYPO3_REQUEST']->getAttribute('frontend.page.information') !== null) {
                 $pageTSconfig = GridElementsHelper::getPageTSconfig($GLOBALS['TYPO3_REQUEST']);
+            } else {
+                // Frontend request without page information, e.g. DataHandler called from a
+                // middleware before page resolution: read page TSconfig the backend way.
+                $pageTSconfig = BackendUtility::getPagesTSconfig($pageId);
             }
         } else {
             $pageTSconfig = BackendUtility::getPagesTSconfig($pageId);
